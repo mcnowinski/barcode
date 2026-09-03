@@ -30,12 +30,18 @@ def load_roster():
 
 
 def log_reward(sis_user_id, dt):
+    dt_str = dt.strftime('%Y-%m-%d %H:%M:%S')
+    if os.path.exists(LOG_CSV) and os.path.getsize(LOG_CSV) > 0:
+        log = pd.read_csv(LOG_CSV, dtype=str)
+        if ((log['dt'] == dt_str) & (log['sis_user_id'] == sis_user_id)).any():
+            return False
     write_header = not os.path.exists(LOG_CSV)
     with open(LOG_CSV, 'a', newline='') as f:
         writer = csv.writer(f)
         if write_header:
             writer.writerow(['dt', 'sis_user_id'])
-        writer.writerow([dt.strftime('%Y-%m-%d %H:%M:%S'), sis_user_id])
+        writer.writerow([dt_str, sis_user_id])
+    return True
 
 
 def compute_points():
@@ -94,27 +100,39 @@ def read_barcode():
 
 
 def main():
+    print('Reading student roster from %s.' % ROSTER_CSV)
+    print('Writing student rewards to %s.' % OUTPUT_CSV)
     roster = load_roster()
+    added = 0
+    duplicate = 0
+    error = 0
 
     while True:
         print('Waiting for barcode scanner input. Press <ESC> to abort.')
         barcode = read_barcode()
         if barcode is None:
             export_results(roster)
+            print('Summary: %d added, %d duplicate, %d error.' % (added, duplicate, error))
             sys.exit('Aborted.')
 
         parsed = parse_barcode(barcode)
         if not parsed:
+            error += 1
             print('Invalid barcode output: %s' % barcode)
             continue
 
         dt, sis_user_id = parsed
         if sis_user_id not in roster:
+            error += 1
             print('Unknown SIS User ID: %s' % sis_user_id)
             continue
 
-        log_reward(sis_user_id, dt)
-        print('Added reward for %s.' % roster[sis_user_id]['Student'])
+        if log_reward(sis_user_id, dt):
+            added += 1
+            print('Added reward for %s.' % roster[sis_user_id]['Student'])
+        else:
+            duplicate += 1
+            print('Duplicate scan for %s.' % roster[sis_user_id]['Student'])
         export_results(roster)
 
 
