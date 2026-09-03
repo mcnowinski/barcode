@@ -9,11 +9,10 @@ import readchar
 
 ROSTER_CSV = r'./roster.csv'
 LOG_CSV = r'./reward_log.csv'
-OUTPUT_CSV = r'./me2004rewards.csv'
+OUTPUT_CSV = r'./rewards.csv'
 BARCODE_REGEX = r'^(\d{4})/(\d{2})/(\d{2}) (\d{2}):(\d{2}):(\d{2}) (\d+)$'
 
 OUTPUT_COLUMNS = ['Student', 'ID', 'SIS User ID', 'SIS Login ID', 'Section', 'Points']
-
 
 def load_roster():
     for sep in ('\t', ','):
@@ -84,9 +83,13 @@ def read_barcode():
         char = readchar.readchar()
         if char == '\r':
             break
+        if char == '\n':
+            if barcode:
+                break
+            continue
         elif char == chr(27):
             return None
-        barcode = barcode + char
+        barcode += char
     return barcode
 
 
