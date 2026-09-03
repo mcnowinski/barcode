@@ -8,6 +8,7 @@ __pycache__/
 
 # data
 *.csv
+@archive/
 *.db
 
 # Distribution / packaging

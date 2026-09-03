@@ -1,0 +1,73 @@
+<!doctype html>
+<html>
+    <head>
+        <meta charset="utf-8" />
+        <meta http-equiv="Cache-Control" content="max-age=7200" />
+		<meta http-equiv="Expires" content="Mon, 20 Jul 2100 23:00:00 GMT" />
+		<meta http-equiv="refresh" content="1">
+        <title>Scanner Time Adjust</title>
+		<script type='text/javascript' src='./jquery.min.js'></script>
+		<script src="./JsBarcode.all.min.js"></script>
+		<script type="text/javascript" src="./jquery.qrcode.min.js"></script>
+		<style>
+			* {margin: 0;padding: 0;box-sizing: border-box;}
+			h3 {text-align: center;font-size: 16px;margin: 10px;}
+			.box {text-align: left;}
+			.box{padding-top:220px;}
+			.box{padding-left:30px;}
+			#barcode {width: 400px;}
+		</style>
+    </head>
+    <body>
+        <div id="qrcode"></div>
+		<input type=button value="Refresh" onclick="window.parent.frames.location.reload(false)"><br>
+		<div class="box">
+			<img id="barcode" />
+		</div>
+
+    </body>
+    <script>
+//	function mytime(){
+//		window.location.reload(0); 
+		dt = new Date();
+		var y=dt.getYear()+1900;
+		var mm=dt.getMonth()+1;
+		var d=dt.getDate();
+		var day=dt.getDay();
+		var h=dt.getHours();
+		var m=dt.getMinutes();
+		var s=dt.getSeconds();
+		if(mm<10){mm="0"+mm;}
+		if(d<10){d="0"+d;}
+		if(h<10){h="0"+h;}
+		if(m<10){m="0"+m;}
+		if(s<10){s="0"+s;}
+
+
+  var elem=document.getElementById("qrcode");//获取控件
+
+  elem.innerHTML = y+"/"+mm+"/"+d+" "+h+":"+m+":"+s;
+
+  elem.style.position = "absolute";//设置绝对定位（或者相对定位）
+  elem.style.left = "50px";//设置left数值
+  elem.style.top = "50px";//设置top数值
+  	        $("#qrcode").qrcode({
+		  render: "canvas",
+	            width:128,
+ 	           height:128,
+  	          text:"%%SpecCode88"+y+mm+d+h+m+s
+	        })
+
+			var barcode = document.getElementById('barcode'),
+        str =  "%%SpecCode88"+y+mm+d+h+m+s,
+        options = {
+            format: "CODE128",
+            displayValue: true,
+            fontSize: 18,
+            height: 100
+        };
+    JsBarcode(barcode, str, options); //原生
+//	}
+//	setInterval(function() {mytime()},1000);
+    </script>
+</html>
