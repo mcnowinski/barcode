@@ -254,7 +254,7 @@ def main():
     if len(sys.argv) > 1 and sys.argv[1] == 'canvas':
         force = len(sys.argv) > 2 and sys.argv[2] == '--force'
         push_to_canvas(load_roster(), force=force)
-        return
+        sys.exit(0)
 
     print('Reading student roster from %s.' % ROSTER_CSV)
     print('Writing student rewards to %s.' % OUTPUT_CSV)
