@@ -105,10 +105,12 @@ def main():
 
         parsed = parse_barcode(barcode)
         if not parsed:
+            print('Invalid barcode output: %s' % barcode)
             continue
 
         dt, sis_user_id = parsed
         if sis_user_id not in roster:
+            print('Unknown SIS User ID: %s' % sis_user_id)
             continue
 
         log_reward(sis_user_id, dt)
