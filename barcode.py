@@ -98,7 +98,11 @@ def push_to_canvas(roster, force=False):
     blocked = []
     force_lowering = []
     missing = []
+    skipped = []
     for canvas_id, (sis_user_id, row) in canvas_by_id.items():
+        if canvas_id not in current:
+            skipped.append(row['Student'])
+            continue
         score = points.get(sis_user_id, 0)
         current_score = current.get(canvas_id)
         if force:
@@ -120,7 +124,9 @@ def push_to_canvas(roster, force=False):
     for name, current_score, score in blocked:
         print('Blocked (would lower) %s: has %s, would set %d' % (name, current_score, score))
     if missing:
-        print('First-time grades for: %s' % ', '.join(missing[:5]))
+        print('First-time grades for: %s' % '; '.join(missing[:5]))
+    if skipped:
+        print('Skipped %d not enrolled: %s' % (len(skipped), '; '.join(skipped[:10])))
     if force_lowering:
         print('WARNING: --force will LOWER grades for:')
         for name, current_score, score in force_lowering:
@@ -155,7 +161,8 @@ def push_to_canvas(roster, force=False):
                 print('Completed in %.0fs.' % (time.time() - start))
                 break
             if state == 'failed':
-                sys.exit('Error. Grade update job failed on Canvas.')
+                msg = status.get('message') if isinstance(status, dict) else None
+                sys.exit('Error. Grade update job failed on Canvas: %s' % (msg or 'no message'))
     if blocked:
         print('WARNING: %d students were NOT updated (grades would decrease):'
               % len(blocked))
@@ -229,7 +236,10 @@ def parse_barcode(barcode):
     hr = int(match.group(4))
     minute = int(match.group(5))
     sec = int(match.group(6))
-    dt = datetime(year, month, day, hour=hr, minute=minute, second=sec)
+    try:
+        dt = datetime(year, month, day, hour=hr, minute=minute, second=sec)
+    except ValueError:
+        return None
     sis_user_id = str(match.group(7))
     return dt, sis_user_id
 
